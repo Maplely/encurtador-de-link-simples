@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Encurtador de links — cole qualquer URL e receba um link compacto na hora." />
+  <title>Encurtador de Links</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main class="page" id="main">
+
+  <header class="header">
+    <p class="logo" aria-hidden="true">
+      <span class="logo-dot"></span>
+      LinkCurto
+    </p>
+    <h1>Encurta qualquer <span>link</span></h1>
+    <p class="subtitle">Cole o endereço abaixo e receba um link compacto.</p>
+  </header>
+
+  <section class="card" aria-label="Formulário para encurtar links">
+    <form class="form" id="shortener-form" novalidate>
+      <div class="field">
+        <label for="url-input">Endereço original</label>
+        <div class="input-wrap">
+          <input
+            type="url"
+            id="url-input"
+            name="url"
+            placeholder="https://exemplo.com/pagina-muito-longa"
+            autocomplete="url"
+            spellcheck="false"
+            required
+            aria-describedby="url-error url-hint"
+          />
+        </div>
+        <p id="url-hint" class="message" role="status" aria-live="polite"></p>
+        <p id="url-error" class="message message--error" role="alert" aria-live="assertive"></p>
+      </div>
+
+      <button type="submit" class="btn" id="submit-btn" aria-label="Encurtar link">
+        <span class="btn-text">Encurtar</span>
+        <span class="spinner" aria-hidden="true"></span>
+      </button>
+    </form>
+
+    <div class="result" id="result-box" role="region" aria-label="Link encurtado" aria-live="polite">
+      <p class="result-label">Pronto!</p>
+      <a class="result-link" id="result-link" href="#" target="_blank" rel="noopener noreferrer">—</a>
+      <div class="copy-row">
+        <p class="original-note" id="result-original" title=""></p>
+        <button type="button" class="btn-copy" id="copy-btn" aria-label="Copiar link encurtado">
+          Copiar
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="history-section" id="history-section" aria-label="Histórico desta sessão">
+    <p class="history-title">Esta sessão</p>
+    <ul class="history-list" id="history-list" aria-label="Links encurtados nesta sessão"></ul>
+  </section>
+
+</main>
+
+<footer>
+  <p>Os links redirecionam enquanto o servidor estiver no ar.</p>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
