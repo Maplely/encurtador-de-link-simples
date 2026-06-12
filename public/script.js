@@ -9,8 +9,11 @@
   const resultLink = document.getElementById('result-link');
   const resultOrig = document.getElementById('result-original');
   const copyBtn    = document.getElementById('copy-btn');
+  const copySpan   = document.getElementById('copy-text-span'); // Novo: Alvo específico do texto do botão
   const histSec    = document.getElementById('history-section');
   const histList   = document.getElementById('history-list');
+  const checkIcon  = document.getElementById('check-icon'); // Novo: Ícone de sucesso do input
+  const btnIconScis= document.getElementById('btn-icon-scissors'); // Novo: Ícone de tesoura do botão
 
   const history = [];
 
@@ -19,6 +22,7 @@
     errorMsg.textContent = msg;
     errorMsg.classList.add('visible');
     input.setAttribute('aria-invalid', 'true');
+    checkIcon.style.display = 'none'; // Esconde o check verde se der erro
   }
 
   function clearError() {
@@ -30,6 +34,8 @@
   function setLoading(on) {
     submitBtn.disabled = on;
     submitBtn.classList.toggle('loading', on);
+    // Esconde a tesoura enquanto carrega para não misturar com o spinner
+    if (btnIconScis) btnIconScis.style.display = on ? 'none' : 'inline-block';
   }
 
   function isValidUrl(str) {
@@ -40,15 +46,31 @@
   }
 
   /* ── Copy to clipboard ────────────────────────────────── */
-  function copyToClipboard(text, btn) {
+  function copyToClipboard(text, btn, textSpan) {
+    // textSpan é usado se for o botão principal, btn é usado se for os do histórico
+    const targetEl = textSpan || btn; 
+    
     navigator.clipboard.writeText(text).then(() => {
-      btn.textContent = 'Copiado!';
+      targetEl.textContent = 'Copiado!';
       btn.classList.add('copied');
       btn.setAttribute('aria-label', 'Link copiado para a área de transferência');
+      
+      // Muda o ícone de copiar para check (se for o botão principal)
+      if (btn.querySelector('[data-lucide]')) {
+        btn.querySelector('[data-lucide]').setAttribute('data-lucide', 'check');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
       setTimeout(() => {
-        btn.textContent = 'Copiar';
+        targetEl.textContent = 'Copiar';
         btn.classList.remove('copied');
         btn.setAttribute('aria-label', 'Copiar link encurtado');
+        
+        // Retorna o ícone original
+        if (btn.querySelector('[data-lucide]')) {
+          btn.querySelector('[data-lucide]').setAttribute('data-lucide', 'copy');
+          if (window.lucide) window.lucide.createIcons();
+        }
       }, 2000);
     }).catch(() => {
       // Fallback for browsers without clipboard API
@@ -59,10 +81,11 @@
       el.select();
       document.execCommand('copy');
       document.body.removeChild(el);
-      btn.textContent = 'Copiado!';
+      
+      targetEl.textContent = 'Copiado!';
       btn.classList.add('copied');
       setTimeout(() => {
-        btn.textContent = 'Copiar';
+        targetEl.textContent = 'Copiar';
         btn.classList.remove('copied');
       }, 2000);
     });
@@ -94,7 +117,7 @@
         '<button type="button" class="btn-copy" aria-label="Copiar ' + escapeHtml(item.shortUrl) + '">Copiar</button>';
 
       li.querySelector('.btn-copy').addEventListener('click', function() {
-        copyToClipboard(item.shortUrl, this);
+        copyToClipboard(item.shortUrl, this, null); // null porque não tem <span> interno aqui
       });
 
       histList.appendChild(li);
@@ -134,6 +157,7 @@
 
     setLoading(true);
     resultBox.classList.remove('visible');
+    checkIcon.style.display = 'none'; // Reseta o check durante o envio
 
     try {
       const res = await fetch('/encurtar', {
@@ -157,13 +181,17 @@
       resultOrig.title = url;
       resultBox.classList.add('visible');
 
-      copyBtn.textContent = 'Copiar';
+      copySpan.textContent = 'Copiar'; // Modifica apenas o <span>, preservando o ícone
       copyBtn.classList.remove('copied');
 
       addHistory(shortUrl, url);
 
+      // Limpa o input e foca no link gerado
       input.value = '';
       resultLink.focus();
+      
+      // O input foi esvaziado, então o check não deve aparecer
+      checkIcon.style.display = 'none'; 
 
     } catch (err) {
       showError('Sem conexão com o servidor. Verifique se o backend está rodando.');
@@ -174,11 +202,19 @@
 
   /* ── Copy button ──────────────────────────────────────── */
   copyBtn.addEventListener('click', function() {
-    copyToClipboard(resultLink.href, copyBtn);
+    copyToClipboard(resultLink.href, copyBtn, copySpan);
   });
 
-  /* ── Clear error on input ─────────────────────────────── */
+  /* ── Clear error & show check icon on input ───────────── */
   input.addEventListener('input', function() {
     if (errorMsg.classList.contains('visible')) clearError();
+    
+    // Lógica para mostrar/esconder o check-icon dinamicamente
+    const currentVal = input.value.trim();
+    if (currentVal.length > 0 && isValidUrl(currentVal)) {
+      checkIcon.style.display = 'block';
+    } else {
+      checkIcon.style.display = 'none';
+    }
   });
 })();

@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
 
@@ -16,8 +17,8 @@
 
   <header class="header">
     <p class="logo" aria-hidden="true">
-      <span class="logo-dot"></span>
-      LinkCurto
+      <i data-lucide="link" class="logo-icon"></i>
+      LINKCURTO
     </p>
     <h1>Encurta qualquer <span>link</span></h1>
     <p class="subtitle">Cole o endereço abaixo e receba um link compacto.</p>
@@ -27,7 +28,10 @@
     <form class="form" id="shortener-form" novalidate>
       <div class="field">
         <label for="url-input">Endereço original</label>
-        <div class="input-wrap">
+        <p class="sub-label">Cole o link que deseja encurtar</p>
+        
+        <div class="input-wrap icon-input">
+          <i data-lucide="link" class="icon-left"></i>
           <input
             type="url"
             id="url-input"
@@ -38,25 +42,44 @@
             required
             aria-describedby="url-error url-hint"
           />
+          <i data-lucide="check-circle-2" class="icon-right success-icon" id="check-icon" style="display: none;"></i>
         </div>
+        
+        <p class="helper-text"><i data-lucide="info"></i> Informe uma URL válida iniciando com http:// ou https://</p>
+
         <p id="url-hint" class="message" role="status" aria-live="polite"></p>
         <p id="url-error" class="message message--error" role="alert" aria-live="assertive"></p>
       </div>
 
       <button type="submit" class="btn" id="submit-btn" aria-label="Encurtar link">
+        <i data-lucide="scissors" class="btn-icon" id="btn-icon-scissors"></i>
         <span class="btn-text">Encurtar</span>
         <span class="spinner" aria-hidden="true"></span>
       </button>
+
+      <div class="card-footer">
+        <i data-lucide="lock"></i> Seus links são seguros e nunca expiram.
+      </div>
     </form>
 
-    <div class="result" id="result-box" role="region" aria-label="Link encurtado" aria-live="polite">
-      <p class="result-label">Pronto!</p>
-      <a class="result-link" id="result-link" href="#" target="_blank" rel="noopener noreferrer">—</a>
-      <div class="copy-row">
-        <p class="original-note" id="result-original" title=""></p>
-        <button type="button" class="btn-copy" id="copy-btn" aria-label="Copiar link encurtado">
-          Copiar
+    <div class="result success-card" id="result-box" role="region" aria-label="Link encurtado" aria-live="polite">
+      <div class="success-header">
+        <i data-lucide="check-circle-2"></i>
+        <h3>Link criado com sucesso!</h3>
+      </div>
+      <p class="success-subtitle">Seu link encurtado está pronto para ser usado.</p>
+      
+      <div class="copy-box">
+        <a class="result-link" id="result-link" href="#" target="_blank" rel="noopener noreferrer">—</a>
+        <button type="button" class="btn btn-copy-new" id="copy-btn" aria-label="Copiar link encurtado">
+          <i data-lucide="copy"></i> <span id="copy-text-span">Copiar</span>
         </button>
+      </div>
+
+      <div class="card-footer success-footer">
+        <i data-lucide="clock"></i> Criado agora há pouco
+        
+        <span id="result-original" style="display: none;"></span>
       </div>
     </div>
   </section>
@@ -68,9 +91,15 @@
 
 </main>
 
-<footer>
-  <p>Os links redirecionam enquanto o servidor estiver no ar.</p>
+<footer class="site-footer">
+  <p><i data-lucide="help-circle"></i> Precisa de ajuda? Acesse nossa <span style="color: var(--primary); cursor: pointer;">Central de Ajuda</span></p>
 </footer>
+
 <script src="script.js"></script>
+
+<script>
+  lucide.createIcons();
+</script>
+
 </body>
 </html>

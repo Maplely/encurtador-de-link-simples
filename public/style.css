@@ -10,7 +10,7 @@
       --primary-d: #5B42DB;
       --glow:      rgba(123, 97, 255, 0.25);
       --text:      #F0EFF5;
-      --muted:     #6B6B82;
+      --muted:     #fafafc;
       --success:   #4ADE80;
       --error:     #F87171;
       --radius:    12px;
@@ -44,7 +44,10 @@
     }
 
     /* ── Header ─────────────────────────────────────────── */
-    .header { text-align: center; }
+    .header { text-align: left; }
+
+    .logo { color: #fff; font-size: 1rem; }
+    .logo-icon { color: var(--primary); width: 20px; }
 
     .logo {
       display: inline-flex;
@@ -389,3 +392,90 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
+
+    .sub-label {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+}
+
+.helper-text, .card-footer {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 0.5rem;
+}
+
+.card-footer {
+  justify-content: center;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.card-footer i, .helper-text i { width: 16px; }
+
+.icon-input { position: relative; }
+
+.icon-input input {
+  padding-left: 2.5rem; 
+  padding-right: 2.5rem;
+}
+
+.icon-left, .icon-right {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  width: 18px;
+}
+
+.icon-left { left: 12px; }
+.icon-right { right: 12px; color: var(--success); }
+
+.success-card {
+  background: rgba(74, 222, 128, 0.05); /* Fundo verde bem fraco */
+  border: 1px solid rgba(74, 222, 128, 0.3); /* Borda verde */
+  padding: 1.5rem;
+  border-radius: var(--radius);
+}
+
+.success-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--success);
+}
+
+.success-header h3 { font-size: 1rem; margin: 0; }
+.success-subtitle { font-size: 0.9rem; color: var(--muted); margin-bottom: 1rem; }
+
+.copy-box {
+  display: flex;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.copy-box .result-link {
+  padding-left: 1rem;
+  color: #fff;
+}
+
+.btn-copy-new {
+  width: auto;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+}
+
+.success-footer {
+  justify-content: flex-start;
+  border-top: none;
+  margin-top: 1rem;
+  padding-top: 0;
+}
