@@ -15,7 +15,21 @@
   const checkIcon  = document.getElementById('check-icon'); // Novo: Ícone de sucesso do input
   const btnIconScis= document.getElementById('btn-icon-scissors'); // Novo: Ícone de tesoura do botão
 
-  const history = [];
+  const STORAGE_KEY = 'linkcurto_history';
+
+  function loadHistory() {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      return stored ? JSON.parse(stored) : [];
+    } catch { return []; }
+  }
+
+  function saveHistory() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(history)); }
+    catch { /* quota exceeded */ }
+  }
+
+  let history = loadHistory();
 
   /* ── Helpers ──────────────────────────────────────────── */
   function showError(msg) {
@@ -91,37 +105,54 @@
     });
   }
 
-  /* ── Add to session history ───────────────────────────── */
+  /* ── History helpers ──────────────────────────────────── */
+  function createHistoryItem(item) {
+    const li = document.createElement('li');
+    li.className = 'history-item';
+    const code = item.shortUrl.split('/').pop();
+
+    li.innerHTML =
+      '<div class="history-item-info">' +
+        '<a class="history-short" href="' + item.shortUrl + '" target="_blank" rel="noopener noreferrer">' +
+          'localhost:3000/' + escapeHtml(code) +
+        '</a>' +
+        '<p class="history-original" title="' + escapeHtml(item.originalUrl) + '">' +
+          escapeHtml(truncate(item.originalUrl, 55)) +
+        '</p>' +
+      '</div>' +
+      '<button type="button" class="btn-copy" aria-label="Copiar ' + escapeHtml(item.shortUrl) + '">Copiar</button>';
+
+    li.querySelector('.btn-copy').addEventListener('click', function () {
+      copyToClipboard(item.shortUrl, this, null);
+    });
+
+    return li;
+  }
+
+  function renderHistory() {
+    history.forEach(function (item) {
+      histList.appendChild(createHistoryItem(item));
+    });
+  }
+
+  if (history.length > 0) {
+    histSec.classList.add('visible');
+    renderHistory();
+  }
+
   function addHistory(shortUrl, originalUrl) {
     history.unshift({ shortUrl, originalUrl });
     if (history.length > 5) history.pop();
+    saveHistory();
 
     histSec.classList.add('visible');
-    histList.innerHTML = '';
 
-    history.forEach(function(item) {
-      const li = document.createElement('li');
-      li.className = 'history-item';
+    const li = createHistoryItem({ shortUrl, originalUrl });
+    histList.prepend(li);
 
-      const code = item.shortUrl.split('/').pop();
-
-      li.innerHTML =
-        '<div class="history-item-info">' +
-          '<a class="history-short" href="' + item.shortUrl + '" target="_blank" rel="noopener noreferrer">' +
-            'localhost:3000/' + escapeHtml(code) +
-          '</a>' +
-          '<p class="history-original" title="' + escapeHtml(item.originalUrl) + '">' +
-            escapeHtml(truncate(item.originalUrl, 55)) +
-          '</p>' +
-        '</div>' +
-        '<button type="button" class="btn-copy" aria-label="Copiar ' + escapeHtml(item.shortUrl) + '">Copiar</button>';
-
-      li.querySelector('.btn-copy').addEventListener('click', function() {
-        copyToClipboard(item.shortUrl, this, null); // null porque não tem <span> interno aqui
-      });
-
-      histList.appendChild(li);
-    });
+    if (histList.children.length > 5) {
+      histList.lastElementChild.remove();
+    }
   }
 
   function escapeHtml(str) {
@@ -177,6 +208,7 @@
 
       resultLink.href = shortUrl;
       resultLink.textContent = shortUrl;
+      resultLink.removeAttribute('aria-label');
       resultOrig.textContent = truncate(url, 60);
       resultOrig.title = url;
       resultBox.classList.add('visible');
